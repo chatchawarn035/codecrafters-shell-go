@@ -29,7 +29,7 @@ func main() {
 			fmt.Print(command)
 			continue
 		} else {
-			fmt.Println(mainCommand, ": command not found")
+			fmt.Println(mainCommand + ": command not found")
 		}
 	}
 }
