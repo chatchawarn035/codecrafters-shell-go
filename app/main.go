@@ -19,7 +19,7 @@ func main() {
 		if err != nil {
 			fmt.Println("Command not found")
 		}
-		var listCommand = strings.Split(command, " ")
+		var listCommand = strings.Split(command[:len(command)-1], " ")
 		var mainCommand = listCommand[0]
 		if mainCommand == "exit" {
 			os.Exit(0)
@@ -28,7 +28,8 @@ func main() {
 			command = command[len("echo")+1:]
 			fmt.Print(command)
 			continue
+		} else {
+			fmt.Println(mainCommand, ": command not found")
 		}
-		fmt.Println(mainCommand + ": command not found")
 	}
 }
