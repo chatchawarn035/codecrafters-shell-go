@@ -26,7 +26,7 @@ func main() {
 		}
 		if mainCommand == "echo" {
 			command = command[len("echo")+1:]
-			fmt.Println(command)
+			fmt.Print(command)
 			continue
 		}
 		fmt.Println(mainCommand + ": command not found")
