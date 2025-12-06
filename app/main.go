@@ -18,6 +18,10 @@ func main() {
 		if err != nil {
 			fmt.Println("Command not found")
 		}
-		fmt.Println(command[:len(command)-1] + ": command not found")
+		var mainCommand = command[:len(command)-1]
+		if mainCommand == "exit" {
+			os.Exit(0)
+		}
+		fmt.Println(mainCommand + ": command not found")
 	}
 }
