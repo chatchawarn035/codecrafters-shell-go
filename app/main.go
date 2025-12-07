@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"slices"
 	"strings"
 )
@@ -26,6 +27,7 @@ func main() {
 		}
 		var listCommand = strings.Split(command[:len(command)-1], " ")
 		var mainCommand = listCommand[0]
+
 		switch mainCommand {
 		case EXIT:
 			{
@@ -42,8 +44,11 @@ func main() {
 			{
 				listMainCommand := [3]string{EXIT, ECHO, TYPE}
 				command := listCommand[1]
+				path, err := exec.LookPath(command)
 				if slices.Contains(listMainCommand[:], command) {
 					fmt.Println(command + " is a shell builtin")
+				} else if err == nil {
+					fmt.Println(command + " is " + path)
 				} else {
 					fmt.Println(command + ": not found")
 				}
