@@ -4,11 +4,16 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
 // Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
 var _ = fmt.Print
+
+const EXIT = "exit"
+const ECHO = "echo"
+const TYPE = "type"
 
 func main() {
 	for true {
@@ -21,15 +26,37 @@ func main() {
 		}
 		var listCommand = strings.Split(command[:len(command)-1], " ")
 		var mainCommand = listCommand[0]
-		if mainCommand == "exit" {
-			os.Exit(0)
-		}
-		if mainCommand == "echo" {
-			command = command[len("echo")+1:]
-			fmt.Print(command)
-			continue
-		} else {
-			fmt.Println(mainCommand + ": command not found")
+		switch mainCommand {
+		case EXIT:
+			{
+				close()
+				break
+			}
+		case ECHO:
+			{
+				command = command[len(ECHO)+1:]
+				fmt.Print(command)
+				break
+			}
+		case TYPE:
+			{
+				listMainCommand := [3]string{EXIT, ECHO, TYPE}
+				command := listCommand[1]
+				if slices.Contains(listMainCommand[:], command) {
+					fmt.Println(command + " is a shell builtin")
+				} else {
+					fmt.Println(command + ": not found")
+				}
+				break
+			}
+		default:
+			{
+				fmt.Println(mainCommand + ": command not found")
+			}
 		}
 	}
+}
+
+func close() {
+	os.Exit(0)
 }
