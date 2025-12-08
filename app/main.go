@@ -59,7 +59,7 @@ func main() {
 			{
 				_, err := exec.LookPath(mainCommand)
 				if err == nil {
-					cmd := exec.Command(nomalizeCommand)
+					cmd := exec.Command(mainCommand, listCommand[1:]...)
 					stdoutStderr, err := cmd.CombinedOutput()
 					if err != nil {
 						fmt.Printf("%s\n", err.Error())
