@@ -25,9 +25,10 @@ func main() {
 		if err != nil {
 			fmt.Println("Command not found")
 		}
-		var listCommand = strings.Split(command[:len(command)-1], " ")
-		var mainCommand = listCommand[0]
 
+		var nomalizeCommand = strings.ReplaceAll(command, "\n", "")
+		var listCommand = strings.Split(nomalizeCommand, " ")
+		var mainCommand = listCommand[0]
 		switch mainCommand {
 		case EXIT:
 			{
@@ -56,7 +57,18 @@ func main() {
 			}
 		default:
 			{
-				fmt.Println(mainCommand + ": command not found")
+				_, err := exec.LookPath(mainCommand)
+				if err == nil {
+					cmd := exec.Command(nomalizeCommand)
+					stdoutStderr, err := cmd.CombinedOutput()
+					if err != nil {
+						fmt.Printf("%s\n", err.Error())
+					}
+					fmt.Printf("%s\n", stdoutStderr)
+				} else {
+
+					fmt.Println(mainCommand + ": command not found")
+				}
 			}
 		}
 	}
