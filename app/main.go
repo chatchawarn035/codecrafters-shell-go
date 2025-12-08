@@ -57,18 +57,7 @@ func main() {
 			}
 		default:
 			{
-				_, err := exec.LookPath(mainCommand)
-				if err == nil {
-					cmd := exec.Command(mainCommand, listCommand[1:]...)
-					stdoutStderr, err := cmd.CombinedOutput()
-					if err != nil {
-						fmt.Printf("%s\n", err.Error())
-					}
-					fmt.Printf("%s", stdoutStderr)
-				} else {
-
-					fmt.Println(mainCommand + ": command not found")
-				}
+				externalCommand(nomalizeCommand)
 			}
 		}
 	}
@@ -76,4 +65,21 @@ func main() {
 
 func close() {
 	os.Exit(0)
+}
+
+func externalCommand(command string) {
+	var listCommand = strings.Split(command, " ")
+	mainCommand := listCommand[0]
+	_, err := exec.LookPath(mainCommand)
+	if err == nil {
+		cmd := exec.Command(mainCommand, listCommand[1:]...)
+		stdoutStderr, err := cmd.CombinedOutput()
+		if err != nil {
+			fmt.Printf("%s\n", err.Error())
+		}
+		fmt.Printf("%s", stdoutStderr)
+	} else {
+
+		fmt.Println(mainCommand + ": command not found")
+	}
 }
