@@ -64,7 +64,7 @@ func main() {
 					if err != nil {
 						fmt.Printf("%s\n", err.Error())
 					}
-					fmt.Printf("%s\n", stdoutStderr)
+					fmt.Printf("%s", stdoutStderr)
 				} else {
 
 					fmt.Println(mainCommand + ": command not found")
