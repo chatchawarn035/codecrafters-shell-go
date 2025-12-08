@@ -15,6 +15,7 @@ var _ = fmt.Print
 const EXIT = "exit"
 const ECHO = "echo"
 const TYPE = "type"
+const PWD = "pwd"
 
 func main() {
 	for true {
@@ -41,9 +42,20 @@ func main() {
 				fmt.Print(command)
 				break
 			}
+		case PWD:
+			{
+				dir, err := os.Getwd()
+				if err != nil {
+					fmt.Println(err) // Handle error if unable to get the directory
+				}
+
+				// Print the current working directory
+				fmt.Println(dir)
+				break
+			}
 		case TYPE:
 			{
-				listMainCommand := [3]string{EXIT, ECHO, TYPE}
+				listMainCommand := []string{EXIT, ECHO, TYPE, PWD}
 				command := listCommand[1]
 				path, err := exec.LookPath(command)
 				if slices.Contains(listMainCommand[:], command) {
