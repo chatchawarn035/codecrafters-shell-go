@@ -84,7 +84,13 @@ func printType(listCommand []string) {
 }
 
 func changeDirectory(listCommand []string) {
-	path := strings.Join(listCommand, "")
+	var path string
+	if listCommand[0] == "~" {
+		path = os.Getenv("HOME")
+	} else {
+		path = strings.Join(listCommand, "")
+
+	}
 	err := os.Chdir(path)
 	if err != nil {
 		fmt.Println("cd: " + path + ": No such file or directory")
