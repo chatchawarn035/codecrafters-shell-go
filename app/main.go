@@ -16,6 +16,7 @@ const EXIT = "exit"
 const ECHO = "echo"
 const TYPE = "type"
 const PWD = "pwd"
+const CD = "cd"
 
 func main() {
 	for true {
@@ -48,23 +49,17 @@ func main() {
 				if err != nil {
 					fmt.Println(err) // Handle error if unable to get the directory
 				}
-
-				// Print the current working directory
 				fmt.Println(dir)
 				break
 			}
 		case TYPE:
 			{
-				listMainCommand := []string{EXIT, ECHO, TYPE, PWD}
-				command := listCommand[1]
-				path, err := exec.LookPath(command)
-				if slices.Contains(listMainCommand[:], command) {
-					fmt.Println(command + " is a shell builtin")
-				} else if err == nil {
-					fmt.Println(command + " is " + path)
-				} else {
-					fmt.Println(command + ": not found")
-				}
+				printType(listCommand)
+				break
+			}
+		case CD:
+			{
+				changeDirectory(listCommand[1:])
 				break
 			}
 		default:
@@ -72,6 +67,27 @@ func main() {
 				externalCommand(nomalizeCommand)
 			}
 		}
+	}
+}
+
+func printType(listCommand []string) {
+	listMainCommand := []string{EXIT, ECHO, TYPE, PWD, CD}
+	command := listCommand[1]
+	path, err := exec.LookPath(command)
+	if slices.Contains(listMainCommand[:], command) {
+		fmt.Println(command + " is a shell builtin")
+	} else if err == nil {
+		fmt.Println(command + " is " + path)
+	} else {
+		fmt.Println(command + ": not found")
+	}
+}
+
+func changeDirectory(listCommand []string) {
+	path := strings.Join(listCommand, "")
+	err := os.Chdir(path)
+	if err != nil {
+		fmt.Println("cd:", path, ": No such file or directory")
 	}
 }
 
