@@ -87,7 +87,7 @@ func changeDirectory(listCommand []string) {
 	path := strings.Join(listCommand, "")
 	err := os.Chdir(path)
 	if err != nil {
-		fmt.Println("cd:", path, ": No such file or directory")
+		fmt.Println("cd: " + path + ": No such file or directory")
 	}
 }
 
