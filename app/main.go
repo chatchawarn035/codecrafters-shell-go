@@ -40,7 +40,7 @@ func main() {
 		case ECHO:
 			{
 				command = command[len(ECHO)+1:]
-				fmt.Print(command)
+				fmt.Print(handleSpecialCharacters(command))
 				break
 			}
 		case PWD:
@@ -68,6 +68,41 @@ func main() {
 			}
 		}
 	}
+}
+
+func handleSpecialCharacters(command string) string {
+	if strings.TrimSpace(command) == "" {
+		return ""
+	}
+
+	inQuote := false
+
+	var cleanTokens []string
+
+	for _, char := range command {
+		switch char {
+		case '\'':
+			{
+				inQuote = !inQuote
+
+			}
+		case ' ':
+			{
+				if inQuote {
+					cleanTokens = append(cleanTokens, string(char))
+				} else {
+					txt := strings.Join(cleanTokens, "")
+					if len(cleanTokens) > 0 && !strings.HasSuffix(txt, " ") {
+						cleanTokens = append(cleanTokens, string(char))
+					}
+				}
+			}
+		default:
+			cleanTokens = append(cleanTokens, string(char))
+		}
+	}
+	return strings.Join(cleanTokens, "")
+
 }
 
 func printType(listCommand []string) {
