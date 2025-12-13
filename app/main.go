@@ -28,7 +28,7 @@ func main() {
 			fmt.Println("Command not found")
 		}
 		var nomalizeCommand = strings.ReplaceAll(command, "\n", "")
-		var listCommand = handleWithQuote(nomalizeCommand)
+		var listCommand = handleWithDoubleQuote(nomalizeCommand)
 		var mainCommand = listCommand[0]
 		switch mainCommand {
 		case EXIT:
@@ -68,24 +68,33 @@ func main() {
 	}
 }
 
-func handleWithQuote(command string) []string {
+func handleWithDoubleQuote(command string) []string {
 	if strings.TrimSpace(command) == "" {
 		return nil
 	}
 
-	inQuote := false
+	inDoubleQuote := false
+	inSingleQuote := false
 	var result []string
 	var currentToken string
 
 	for _, char := range command {
 		switch char {
+		case '"':
+			{
+				inDoubleQuote = !inDoubleQuote
+			}
 		case '\'':
 			{
-				inQuote = !inQuote
+				if inDoubleQuote {
+					currentToken += string(char)
+				} else {
+					inSingleQuote = !inSingleQuote
+				}
 			}
 		case ' ':
 			{
-				if inQuote {
+				if inDoubleQuote || inSingleQuote {
 					currentToken += string(char)
 				} else {
 					if currentToken != "" {
