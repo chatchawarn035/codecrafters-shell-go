@@ -27,9 +27,8 @@ func main() {
 		if err != nil {
 			fmt.Println("Command not found")
 		}
-
 		var nomalizeCommand = strings.ReplaceAll(command, "\n", "")
-		var listCommand = strings.Split(nomalizeCommand, " ")
+		var listCommand = handleWithQuote(nomalizeCommand)
 		var mainCommand = listCommand[0]
 		switch mainCommand {
 		case EXIT:
@@ -39,8 +38,7 @@ func main() {
 			}
 		case ECHO:
 			{
-				command = command[len(ECHO)+1:]
-				fmt.Print(handleSpecialCharacters(command))
+				fmt.Println(strings.Join(listCommand[1:], " "))
 				break
 			}
 		case PWD:
@@ -64,44 +62,46 @@ func main() {
 			}
 		default:
 			{
-				externalCommand(nomalizeCommand)
+				externalCommand(strings.Join(listCommand, " "))
 			}
 		}
 	}
 }
 
-func handleSpecialCharacters(command string) string {
+func handleWithQuote(command string) []string {
 	if strings.TrimSpace(command) == "" {
-		return ""
+		return nil
 	}
 
 	inQuote := false
-
-	var cleanTokens []string
+	var result []string
+	var currentToken string
 
 	for _, char := range command {
 		switch char {
 		case '\'':
 			{
 				inQuote = !inQuote
-
 			}
 		case ' ':
 			{
 				if inQuote {
-					cleanTokens = append(cleanTokens, string(char))
+					currentToken += string(char)
 				} else {
-					txt := strings.Join(cleanTokens, "")
-					if len(cleanTokens) > 0 && !strings.HasSuffix(txt, " ") {
-						cleanTokens = append(cleanTokens, string(char))
+					if currentToken != "" {
+						result = append(result, currentToken)
+						currentToken = ""
 					}
 				}
 			}
 		default:
-			cleanTokens = append(cleanTokens, string(char))
+			currentToken += string(char)
 		}
 	}
-	return strings.Join(cleanTokens, "")
+	if currentToken != "" {
+		result = append(result, currentToken)
+	}
+	return result
 
 }
 
@@ -137,8 +137,8 @@ func close() {
 }
 
 func externalCommand(command string) {
-	nomalizeCommand := handleSpecialCharacters(command)
-	var listCommand = strings.Split(nomalizeCommand, " ")
+
+	var listCommand = strings.Split(command, " ")
 	mainCommand := listCommand[0]
 	_, err := exec.LookPath(mainCommand)
 	if err == nil {
