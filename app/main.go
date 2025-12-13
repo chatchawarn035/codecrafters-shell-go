@@ -137,7 +137,8 @@ func close() {
 }
 
 func externalCommand(command string) {
-	var listCommand = strings.Split(command, " ")
+	nomalizeCommand := handleSpecialCharacters(command)
+	var listCommand = strings.Split(nomalizeCommand, " ")
 	mainCommand := listCommand[0]
 	_, err := exec.LookPath(mainCommand)
 	if err == nil {
