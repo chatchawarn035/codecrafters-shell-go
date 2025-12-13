@@ -62,7 +62,7 @@ func main() {
 			}
 		default:
 			{
-				externalCommand(strings.Join(listCommand, " "))
+				externalCommand(listCommand)
 			}
 		}
 	}
@@ -136,13 +136,12 @@ func close() {
 	os.Exit(0)
 }
 
-func externalCommand(command string) {
+func externalCommand(command []string) {
 
-	var listCommand = strings.Split(command, " ")
-	mainCommand := listCommand[0]
+	mainCommand := command[0]
 	_, err := exec.LookPath(mainCommand)
 	if err == nil {
-		cmd := exec.Command(mainCommand, listCommand[1:]...)
+		cmd := exec.Command(mainCommand, command[1:]...)
 		stdoutStderr, err := cmd.CombinedOutput()
 		if err != nil {
 			fmt.Printf("%s\n", err.Error())
