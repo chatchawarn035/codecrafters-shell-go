@@ -75,11 +75,22 @@ func handleWithDoubleQuote(command string) []string {
 
 	inDoubleQuote := false
 	inSingleQuote := false
+	isBackslash := false
 	var result []string
 	var currentToken string
 
 	for _, char := range command {
+		if isBackslash {
+			currentToken += string(char)
+			isBackslash = false
+			continue
+		}
 		switch char {
+		case '\\':
+			{
+				isBackslash = !isBackslash
+				continue
+			}
 		case '"':
 			{
 				inDoubleQuote = !inDoubleQuote
