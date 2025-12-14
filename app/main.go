@@ -88,7 +88,7 @@ func handleWithDoubleQuote(command string) []string {
 				isBackslash = false
 				continue
 			}
-		case char == '\\' && !inDoubleQuote && !inSingleQuote:
+		case char == '\\' && !inSingleQuote:
 			{
 				isBackslash = !isBackslash
 				continue
