@@ -93,7 +93,7 @@ func handleWithDoubleQuote(command string) []string {
 				isBackslash = !isBackslash
 				continue
 			}
-		case char == '"':
+		case char == '"' && !inSingleQuote:
 			{
 				inDoubleQuote = !inDoubleQuote
 			}
