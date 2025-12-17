@@ -68,64 +68,81 @@ func main() {
 	}
 }
 
+func isDoubleQuoteEscapable(r rune) bool {
+	return r == '\\' || r == '"' || r == '$' || r == '`' || r == '\n'
+}
+
 func handleWithDoubleQuote(command string) []string {
+	type Mode int
+
+	const (
+		NORMAL Mode = iota
+		DOUBLE
+		SINGLE
+	)
+
 	if strings.TrimSpace(command) == "" {
 		return nil
 	}
 
-	inDoubleQuote := false
-	inSingleQuote := false
-	isBackslash := false
 	var result []string
 	var currentToken string
+	MODE := NORMAL
+	isEscaped := false
 
 	for _, char := range command {
+
+		if isEscaped {
+			if MODE == DOUBLE && !isDoubleQuoteEscapable(char) {
+				// backslash was literal
+				currentToken += "\\"
+			}
+			currentToken += string(char)
+			isEscaped = false
+			continue
+		}
+
 		switch {
-
-		case isBackslash:
-			{
-				currentToken += string(char)
-				isBackslash = false
-				continue
-			}
-		case char == '\\':
-			{
-				if inDoubleQuote && inSingleQuote {
-					currentToken += string(char)
-					currentToken += string(char)
-				} else if inSingleQuote {
-					currentToken += string(char)
-					isBackslash = !isBackslash
-				} else {
-					isBackslash = !isBackslash
-
-				}
-				continue
-			}
 		case char == '"':
 			{
-				if inSingleQuote {
-					currentToken += string(char)
+				if MODE == NORMAL {
+					MODE = DOUBLE
+				} else if MODE == DOUBLE {
+					MODE = NORMAL
+				} else {
+					currentToken += `"`
+
 				}
-				inDoubleQuote = !inDoubleQuote
 			}
 		case char == '\'':
 			{
-				if inDoubleQuote {
-					currentToken += string(char)
+				if MODE == NORMAL {
+					MODE = SINGLE
+				} else if MODE == SINGLE {
+					MODE = NORMAL
+				} else {
+					currentToken += "'"
 				}
 
-				inSingleQuote = !inSingleQuote
+			}
+		case char == '\\':
+			{
+				if MODE == SINGLE {
+					currentToken += `\`
+				} else {
+					isEscaped = true
+
+				}
 			}
 		case char == ' ':
 			{
-				if inDoubleQuote || inSingleQuote {
-					currentToken += string(char)
-				} else {
+				if MODE == NORMAL {
 					if currentToken != "" {
 						result = append(result, currentToken)
 						currentToken = ""
 					}
+				} else {
+					currentToken += string(char)
 				}
 			}
 		default:
