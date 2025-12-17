@@ -99,7 +99,7 @@ func handleWithDoubleQuote(command string) []string {
 				}
 				continue
 			}
-		case char == '"' && !inSingleQuote:
+		case char == '"':
 			{
 				inDoubleQuote = !inDoubleQuote
 			}
