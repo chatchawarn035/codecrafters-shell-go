@@ -93,6 +93,9 @@ func handleWithDoubleQuote(command string) []string {
 				if inDoubleQuote && inSingleQuote {
 					currentToken += string(char)
 					currentToken += string(char)
+				} else if inSingleQuote {
+					currentToken += string(char)
+					isBackslash = !isBackslash
 				} else {
 					isBackslash = !isBackslash
 
@@ -101,6 +104,9 @@ func handleWithDoubleQuote(command string) []string {
 			}
 		case char == '"':
 			{
+				if inSingleQuote {
+					currentToken += string(char)
+				}
 				inDoubleQuote = !inDoubleQuote
 			}
 		case char == '\'':
@@ -108,6 +114,7 @@ func handleWithDoubleQuote(command string) []string {
 				if inDoubleQuote {
 					currentToken += string(char)
 				}
+
 				inSingleQuote = !inSingleQuote
 			}
 		case char == ' ':
